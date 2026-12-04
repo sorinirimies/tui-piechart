@@ -1,0 +1,34 @@
+name: macOS
+
+# Nightly check on macOS. GitHub's macOS runners queue for a long time, so this is not part of CI
+# or the release: nothing waits for it and it is not a required check. A red run means a
+# macOS-only regression: look at it the same day. Private repos skip it (macOS minutes cost 10x)
+# unless it is dispatched by hand.
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (macos-latest)
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo test --workspace
+        run: cargo test --workspace --all-features
