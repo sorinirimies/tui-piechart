@@ -34,6 +34,7 @@ jobs:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
           CODEBERG_USER: sorinirimies
           BRANCH: ${{ github.event.repository.default_branch }}
+          GIT_LFS_SKIP_PUSH: "1"
         run: |
           if [ -z "$CODEBERG_TOKEN" ]; then
             echo "::notice::CODEBERG_TOKEN is not set: nothing mirrored"
