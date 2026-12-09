@@ -26,7 +26,7 @@ const NIGHTLIES = [[file github gitea];
     ["fuzz.yml" "0 4 * * *" "0 4 * * *"]]
 
 def "test workflows: both hosts have the same workflows" [] {
-    let gh = (workflows ".github" | where $it not-in ["auto-merge.yml" "macos.yml"])
+    let gh = (workflows ".github" | where $it not-in ["auto-merge.yml" "macos.yml" "mirror-codeberg.yml"])
     assert equal $gh (workflows ".gitea" | where $it != "actions-update.yml")
 }
 
@@ -90,7 +90,8 @@ def "test workflows: the fuzz workflow fuzzes every target" [] {
 # toolchain and Nushell itself (before nu exists); everything else is a nu script.
 def "test workflows: run steps call nushell scripts" [] {
     for host in [".github" ".gitea"] {
-        for f in (workflows $host) {
+        # the Codeberg mirror is a tiny git push that runs before any toolchain exists
+        for f in (workflows $host | where $it != "mirror-codeberg.yml") {
             let wf = open (root | path join $host "workflows" $f)
             for job in ($wf.jobs | values) {
                 for s in ($job.steps? | default [] | where {|s| ($s.run? | default "" | str trim | lines | length) > 1 }) {
